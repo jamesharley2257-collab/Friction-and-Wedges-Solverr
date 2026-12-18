@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statics of Rigid Bodies — Interactive Solver Portfolio | MATALOG, JAMES HARLEY M.</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162033;
+      --card: #243249;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b1220 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #172554 0%, #1e293b 65%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    header h1 {
+      font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .meta-pill {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .meta-pill strong {
+      color: var(--accent);
+    }
+
+    .units-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .units-box strong {
+      color: var(--accent);
+    }
+
+    .unit-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .unit-tag {
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e0f2fe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Section Panels */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 26px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .section-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: 1.32rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .source-tag {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Definitions Grid */
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .def-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .def-card h4 {
+      color: var(--accent);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .def-card p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .formula-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--accent-soft);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .summary-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .summary-box h3 {
+      font-size: 1.05rem;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .summary-box ul {
+      padding-left: 20px;
+      margin-bottom: 14px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .summary-box li {
+      margin-bottom: 6px;
+    }
+
+    .summary-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .summary-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .summary-pill span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .summary-pill strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--green);
+      font-size: 0.98rem;
+    }
+
+    /* Solver Layout */
+    .solver-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 1fr) minmax(320px, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .solver-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fbd-panel,
+    .inputs-panel,
+    .steps-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .fbd-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sign-note {
+      font-size: 0.84rem;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .input-group label span.unit {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: #ffffff;
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button.reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: all 0.2s;
+    }
+
+    button.reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .result-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .result-card .value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .result-card .value.warn {
+      color: var(--rose);
+      font-size: 0.96rem;
+    }
+
+    .steps-panel h3 {
+      font-size: 1.02rem;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      background: #0b1220;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+
+    .step-item strong {
+      color: var(--accent);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    footer strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <h1>Statics of Rigid Bodies — Interactive Solver Portfolio</h1>
+      <div class="meta-bar">
+        <div class="meta-pill"><strong>Student Name:</strong> MATALOG, JAMES HARLEY M.</div>
+        <div class="meta-pill"><strong>Section:</strong> BSCE: 2110</div>
+        <div class="meta-pill"><strong>Units Used:</strong> N, lb, kg, m/s&sup2;, deg (&deg;), dimensionless (&mu;<sub>s</sub>, &mu;<sub>k</sub>)</div>
+      </div>
+      <div class="units-box">
+        <strong>All Units Reference:</strong>
+        <div class="unit-tags">
+          <span class="unit-tag">N = Newtons (Force / Weight)</span>
+          <span class="unit-tag">lb = Pounds-force (Force / Weight)</span>
+          <span class="unit-tag">kg = Kilograms (Mass)</span>
+          <span class="unit-tag">m/s&sup2; = Acceleration (g = 9.81 m/s&sup2;)</span>
+          <span class="unit-tag">deg (&deg;) = Degrees (Angles &alpha;, &theta;, &phi;<sub>s</sub>, &phi;<sub>k</sub>)</span>
+          <span class="unit-tag">Dimensionless = Friction Coefficients (&mu;<sub>s</sub>, &mu;<sub>k</sub>)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- KEY DEFINITIONS -->
+    <section id="definitions">
+      <div class="section-header">
+        <h2>Key Definitions: Friction, Wedges &amp; Equilibrium</h2>
+        <div class="source-tag">Source: Statics Reference — Core Terms &amp; Friction Parameters</div>
+      </div>
+
+      <div class="def-grid">
+        <div class="def-card">
+          <div>
+            <h4>Wedge</h4>
+            <p>A simple triangular machine (typically with a small inclined angle &theta; in deg) used to lift heavy loads or transmit large normal forces using a smaller driving force.</p>
+          </div>
+          <span class="formula-badge">Small &theta; (deg) &rarr; Mechanical Advantage</span>
+        </div>
+
+        <div class="def-card">
+          <div>
+            <h4>Friction</h4>
+            <p>A tangential contact force (measured in N or lb) that opposes relative motion or the tendency of motion between two rough surfaces in contact, acting parallel to the contact surface.</p>
+          </div>
+          <span class="formula-badge">Parallel to Contact Surface (N, lb)</span>
+        </div>
+
+        <div class="def-card">
+          <div>
+            <h4>Impending Motion</h4>
+            <p>The critical threshold where a body is just about to slip or slide across a surface; static friction reaches its maximum value at this instant.</p>
+          </div>
+          <span class="formula-badge">F<sub>max</sub> = &mu;<sub>s</sub>N (N or lb)</span>
+        </div>
+
+        <div class="def-card">
+          <div>
+            <h4>Coefficient of Kinetic Friction (&mu;<sub>k</sub>)</h4>
+            <p>The dimensionless ratio of kinetic friction force to normal force when two surfaces are actively sliding relative to each other; typically smaller than &mu;<sub>s</sub>.</p>
+          </div>
+          <span class="formula-badge">&mu;<sub>k</sub> = F<sub>k</sub> / N (dimensionless)</span>
+        </div>
+
+        <div class="def-card">
+          <div>
+            <h4>Coefficient of Static Friction (&mu;<sub>s</sub>)</h4>
+            <p>The dimensionless ratio of maximum static friction force to normal force just before sliding begins, depending on the material pair and surface roughness.</p>
+          </div>
+          <span class="formula-badge">&mu;<sub>s</sub> = F<sub>max</sub> / N = tan &phi;<sub>s</sub> (dimensionless)</span>
+        </div>
+
+        <div class="def-card">
+          <div>
+            <h4>Equilibrium</h4>
+            <p>The state in which the net forces and net moments acting on a rigid body equal zero, keeping it at rest or moving with constant velocity.</p>
+          </div>
+          <span class="formula-badge">&Sigma;F<sub>x</sub> = 0, &Sigma;F<sub>y</sub> = 0, &Sigma;M = 0</span>
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <h3>Key Friction &amp; Equilibrium Summary</h3>
+        <ul>
+          <li><strong>Static vs. Kinetic Friction:</strong> Before slip occurs, 0 &le; F &le; &mu;<sub>s</sub>N; once sliding starts, F<sub>k</sub> = &mu;<sub>k</sub>N (typically &mu;<sub>k</sub> &lt; &mu;<sub>s</sub>).</li>
+          <li><strong>Friction Angle Relation:</strong> The angle of static friction is &phi;<sub>s</sub> = tan<sup>&minus;1</sup>(&mu;<sub>s</sub>) (deg) and kinetic friction angle is &phi;<sub>k</sub> = tan<sup>&minus;1</sup>(&mu;<sub>k</sub>) (deg).</li>
+          <li><strong>2D Particle / Body Equilibrium:</strong> Apply &Sigma;F<sub>x</sub> = 0 and &Sigma;F<sub>y</sub> = 0 along convenient coordinate axes (and &Sigma;M = 0 when moment arms are present).</li>
+        </ul>
+        <div class="summary-pills">
+          <div class="summary-pill">
+            <span>Static Friction Limit</span>
+            <strong>F<sub>max</sub> = &mu;<sub>s</sub>N (N, lb)</strong>
+          </div>
+          <div class="summary-pill">
+            <span>Sliding Friction Force</span>
+            <strong>F<sub>k</sub> = &mu;<sub>k</sub>N (N, lb)</strong>
+          </div>
+          <div class="summary-pill">
+            <span>Static Equilibrium</span>
+            <strong>&Sigma;F = 0, &Sigma;M = 0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLVER 1 -->
+    <section id="solver1">
+      <div class="section-header">
+        <h2>Solver 1: Block on an Inclined Rail (Friction)</h2>
+        <div class="source-tag">Source: Beer &amp; Johnston Problem 8.9 — Inclined Plane Equilibrium | Units: N, deg, dimensionless</div>
+      </div>
+
+      <div class="solver-grid">
+        <div class="inputs-panel">
+          <svg class="fbd-svg" viewBox="0 0 380 230" aria-label="Free body diagram of block on inclined rail">
+            <defs>
+              <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#34d399" />
+              </marker>
+              <marker id="arrAmber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#fbbf24" />
+              </marker>
+              <marker id="arrRose" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#fb7185" />
+              </marker>
+            </defs>
+            <!-- Ground horizontal reference -->
+            <line x1="35" y1="195" x2="345" y2="195" stroke="#475569" stroke-dasharray="5,5" stroke-width="1.5" />
+            <!-- Inclined rail -->
+            <line x1="45" y1="195" x2="325" y2="55" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <!-- Angle alpha -->
+            <path d="M 105 195 A 60 60 0 0 0 98 168" fill="none" stroke="#fbbf24" stroke-width="1.8" />
+            <text x="112" y="186" fill="#fbbf24" font-size="13" font-family="monospace">&alpha; = <tspan id="s1_svg_a">35</tspan>&deg;</text>
+            <!-- Block on incline -->
+            <g transform="translate(185,125) rotate(-26.6)">
+              <rect x="-28" y="-34" width="56" height="34" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+              <!-- +x and +y local axes -->
+              <line x1="0" y1="-17" x2="72" y2="-17" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue)" />
+              <text x="76" y="-13" fill="#38bdf8" font-size="12" font-family="monospace">+x</text>
+              <line x1="0" y1="-17" x2="0" y2="-74" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue)" />
+              <text x="5" y="-76" fill="#38bdf8" font-size="12" font-family="monospace">+y (N)</text>
+            </g>
+            <!-- Weight W downward -->
+            <line x1="178" y1="115" x2="178" y2="188" stroke="#fb7185" stroke-width="2.4" marker-end="url(#arrRose)" />
+            <text x="184" y="185" fill="#fb7185" font-size="13" font-family="monospace">W (N)</text>
+            <!-- Applied force P at theta from horizontal -->
+            <line x1="192" y1="100" x2="268" y2="100" stroke="#64748b" stroke-dasharray="4,4" stroke-width="1.4" />
+            <line x1="192" y1="100" x2="240" y2="30" stroke="#34d399" stroke-width="2.6" marker-end="url(#arrGreen)" />
+            <text x="246" y="34" fill="#34d399" font-size="13" font-family="monospace">P (N)</text>
+            <text x="234" y="92" fill="#34d399" font-size="12" font-family="monospace">&theta;=<tspan id="s1_svg_t">65</tspan>&deg;</text>
+          </svg>
+
+          <div class="sign-note">Sign Convention: +x up the incline, +y perpendicular to rail (&alpha; in deg).</div>
+
+          <div class="input-group">
+            <label for="s1_W">Block Weight W <span class="unit">N</span></label>
+            <input type="number" id="s1_W" value="200" step="any" min="0" />
+          </div>
+          <div class="input-group">
+            <label for="s1_alpha">Rail Angle &alpha; <span class="unit">deg</span></label>
+            <input type="number" id="s1_alpha" value="35" step="any" />
+          </div>
+          <div class="input-group">
+            <label for="s1_theta">Force Angle &theta; from Horizontal <span class="unit">deg</span></label>
+            <input type="number" id="s1_theta" value="65" step="any" />
+          </div>
+          <div class="input-group">
+            <label for="s1_mus">Static Friction &mu;<sub>s</sub> <span class="unit">dimensionless</span></label>
+            <input type="number" id="s1_mus" value="0.30" step="0.01" min="0" />
+          </div>
+          <div class="input-group">
+            <label for="s1_muk">Kinetic Friction &mu;<sub>k</sub> <span class="unit">dimensionless</span></label>
+            <input type="number" id="s1_muk" value="0.25" step="0.01" min="0" />
+          </div>
+
+          <div class="btn-row">
+            <button class="reset-btn" type="button" onclick="resetSolver1()">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="steps-panel">
+          <h3>Step-by-Step Equilibrium Calculation</h3>
+          <div class="results-grid">
+            <div class="result-card">
+              <div class="label">(a) P to Start Moving Up</div>
+              <div class="value" id="s1_out_a">—</div>
+            </div>
+            <div class="result-card">
+              <div class="label">(b) P to Keep Moving Up</div>
+              <div class="value" id="s1_out_b">—</div>
+            </div>
+            <div class="result-card">
+              <div class="label">(c) P to Prevent Moving Down</div>
+              <div class="value" id="s1_out_c">—</div>
+            </div>
+          </div>
+          <div class="step-list" id="s1_steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLVER 2 -->
+    <section id="solver2">
+      <div class="section-header">
+        <h2>Solver 2: Block on Moving Belt Attached to Link AB</h2>
+        <div class="source-tag">Source: Beer &amp; Johnston Problem 8.7 — Kinetic Friction Equilibrium | Units: kg, m/s&sup2;, N, deg, dimensionless</div>
+      </div>
+
+      <div class="solver-grid">
+        <div class="inputs-panel">
+          <svg class="fbd-svg" viewBox="0 0 380 220" aria-label="Free body diagram of block on moving belt with link AB">
+            <!-- Axes -->
+            <line x1="28" y1="55" x2="72" y2="55" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue)" />
+            <text x="76" y="59" fill="#38bdf8" font-size="12" font-family="monospace">+x</text>
+            <line x1="28" y1="55" x2="28" y2="16" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue)" />
+            <text x="34" y="20" fill="#38bdf8" font-size="12" font-family="monospace">+y</text>
+
+            <!-- Moving Belt -->
+            <rect x="45" y="135" width="235" height="22" rx="11" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <circle cx="58" cy="146" r="7" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+            <circle cx="267" cy="146" r="7" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="112" y="150" fill="#cbd5e1" font-size="12" font-family="monospace">Belt (&larr; / &rarr;)</text>
+
+            <!-- Force P on belt -->
+            <line x1="115" y1="184" x2="55" y2="184" stroke="#34d399" stroke-width="2.4" marker-end="url(#arrGreen)" />
+            <text x="125" y="188" fill="#34d399" font-size="13" font-family="monospace">P (N)</text>
+
+            <!-- Block -->
+            <rect x="125" y="85" width="76" height="48" rx="4" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+            <text x="148" y="114" fill="#ffffff" font-size="13" font-family="monospace">m (kg)</text>
+
+            <!-- Link AB -->
+            <line x1="201" y1="109" x2="320" y2="178" stroke="#fbbf24" stroke-width="3.2" />
+            <circle cx="201" cy="109" r="4.5" fill="#fbbf24" />
+            <circle cx="320" cy="178" r="5" fill="#fbbf24" />
+            <text x="205" y="99" fill="#fbbf24" font-size="13" font-family="monospace">A</text>
+            <text x="328" y="182" fill="#fbbf24" font-size="13" font-family="monospace">B (Pin)</text>
+
+            <!-- Angle theta -->
+            <line x1="201" y1="109" x2="290" y2="109" stroke="#64748b" stroke-dasharray="4,4" stroke-width="1.4" />
+            <text x="266" y="132" fill="#fbbf24" font-size="12" font-family="monospace">&theta; = <tspan id="s2_svg_t">30</tspan>&deg;</text>
+          </svg>
+
+          <div class="sign-note">Sign Convention: +x right, +y up, g = 9.81 m/s&sup2;.</div>
+
+          <div class="input-group">
+            <label for="s2_m">Block Mass m <span class="unit">kg</span></label>
+            <input type="number" id="s2_m" value="10" step="any" min="0" />
+          </div>
+          <div class="input-group">
+            <label for="s2_theta">Link Angle &theta; <span class="unit">deg</span></label>
+            <input type="number" id="s2_theta" value="30" step="any" min="0" max="89.9" />
+          </div>
+          <div class="input-group">
+            <label for="s2_muk">Kinetic Friction &mu;<sub>k</sub> <span class="unit">dimensionless</span></label>
+            <input type="number" id="s2_muk" value="0.25" step="0.01" min="0" />
+          </div>
+
+          <div class="btn-row">
+            <button class="reset-btn" type="button" onclick="resetSolver2()">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="steps-panel">
+          <h3>Step-by-Step Equilibrium Calculation</h3>
+          <div class="results-grid">
+            <div class="result-card">
+              <div class="label">Block Weight (W = mg)</div>
+              <div class="value" id="s2_out_w">—</div>
+            </div>
+            <div class="result-card">
+              <div class="label">(a) P (Belt Moving Left)</div>
+              <div class="value" id="s2_out_a">—</div>
+            </div>
+            <div class="result-card">
+              <div class="label">(b) P (Belt Moving Right)</div>
+              <div class="value" id="s2_out_b">—</div>
+            </div>
+          </div>
+          <div class="step-list" id="s2_steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLVER 3 -->
+    <section id="solver3">
+      <div class="section-header">
+        <h2>Solver 3: Block on a Wedge Against a Vertical Wall</h2>
+        <div class="source-tag">Source: Beer &amp; Johnston Problem 8.57 — Wedges &amp; Impending Slip | Units: lb, deg, dimensionless</div>
+      </div>
+
+      <div class="solver-grid">
+        <div class="inputs-panel">
+          <svg class="fbd-svg" viewBox="0 0 380 230" aria-label="Free body diagram of block on wedge against vertical wall">
+            <!-- Axes -->
+            <line x1="28" y1="55" x2="72" y2="55" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue)" />
+            <text x="76" y="59" fill="#38bdf8" font-size="12" font-family="monospace">+x</text>
+            <line x1="28" y1="55" x2="28" y2="16" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrBlue)" />
+            <text x="34" y="20" fill="#38bdf8" font-size="12" font-family="monospace">+y</text>
+
+            <!-- Vertical Wall -->
+            <rect x="110" y="35" width="14" height="165" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+            <!-- Horizontal Floor -->
+            <rect x="110" y="195" width="230" height="14" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+
+            <!-- Wedge B -->
+            <polygon points="124,195 295,195 124,128" fill="#78350f" stroke="#fbbf24" stroke-width="2" />
+            <text x="148" y="182" fill="#fde68a" font-size="12" font-family="monospace">Wedge B</text>
+            <text x="235" y="186" fill="#fbbf24" font-size="12" font-family="monospace">&theta;</text>
+
+            <!-- Block A resting on Wedge B -->
+            <polygon points="124,62 212,62 212,162 124,128" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" />
+            <text x="142" y="102" fill="#ffffff" font-size="12" font-family="monospace">Block A</text>
+
+            <!-- Downward Load W -->
+            <line x1="168" y1="16" x2="168" y2="56" stroke="#fb7185" stroke-width="2.5" marker-end="url(#arrRose)" />
+            <text x="178" y="34" fill="#fb7185" font-size="13" font-family="monospace">W (lb)</text>
+
+            <!-- P = 0 arrow on Wedge -->
+            <line x1="340" y1="176" x2="300" y2="176" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrGreen)" />
+            <text x="302" y="164" fill="#34d399" font-size="12" font-family="monospace">P = 0 lb</text>
+          </svg>
+
+          <div class="sign-note">Sign Convention: +x right, +y up, impending sliding on all surfaces (P = 0 lb).</div>
+
+          <div class="input-group">
+            <label for="s3_W">Block Weight W <span class="unit">lb</span></label>
+            <input type="number" id="s3_W" value="400" step="any" min="0" />
+          </div>
+          <div class="input-group">
+            <label for="s3_mus">Static Friction &mu;<sub>s</sub> <span class="unit">dimensionless</span></label>
+            <input type="number" id="s3_mus" value="0.25" step="0.01" min="0.001" />
+          </div>
+
+          <div class="btn-row">
+            <button class="reset-btn" type="button" onclick="resetSolver3()">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="steps-panel">
+          <h3>Step-by-Step Equilibrium Calculation</h3>
+          <div class="results-grid">
+            <div class="result-card">
+              <div class="label">Angle of Friction (&phi;<sub>s</sub>)</div>
+              <div class="value" id="s3_out_phi">—</div>
+            </div>
+            <div class="result-card">
+              <div class="label">Wedge Angle (&theta;)</div>
+              <div class="value" id="s3_out_theta">—</div>
+            </div>
+            <div class="result-card">
+              <div class="label">Normal Force from Wall (N)</div>
+              <div class="value" id="s3_out_N">—</div>
+            </div>
+          </div>
+          <div class="step-list" id="s3_steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Statics of Rigid Bodies — Interactive Solver Portfolio |
+      <strong>MATALOG, JAMES HARLEY M.</strong> (<strong>BSCE: 2110</strong>) |
+      Units: N, lb, kg, m/s&sup2;, deg (&deg;), dimensionless
+    </footer>
+  </div>
+
+  <script>
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const toDeg = (rad) => (rad * 180) / Math.PI;
+    const fmt = (val, digits = 2) => Number.isFinite(val) ? val.toFixed(digits) : "—";
+
+    function makeStep(title, body) {
+      return `<div class="step-item"><strong>${title}</strong>${body}</div>`;
+    }
+
+    /* ================= SOLVER 1: Beer & Johnston 8.9 ================= */
+    function solve1() {
+      const W = parseFloat(document.getElementById("s1_W").value);
+      const alpha = parseFloat(document.getElementById("s1_alpha").value);
+      const theta = parseFloat(document.getElementById("s1_theta").value);
+      const mus = parseFloat(document.getElementById("s1_mus").value);
+      const muk = parseFloat(document.getElementById("s1_muk").value);
+
+      document.getElementById("s1_svg_a").textContent = Number.isFinite(alpha) ? alpha : "α";
+      document.getElementById("s1_svg_t").textContent = Number.isFinite(theta) ? theta : "θ";
+
+      const outA = document.getElementById("s1_out_a");
+      const outB = document.getElementById("s1_out_b");
+      const outC = document.getElementById("s1_out_c");
+      const stepsEl = document.getElementById("s1_steps");
+
+      if ([W, alpha, theta, mus, muk].some((v) => !Number.isFinite(v))) {
+        outA.textContent = outB.textContent = outC.textContent = "—";
+        stepsEl.innerHTML = makeStep("Input Required", "Enter valid numeric values for W (N), α (deg), θ (deg), μs, and μk.");
+        return;
+      }
+
+      const aRad = toRad(alpha);
+      const betaDeg = theta - alpha;
+      const bRad = toRad(betaDeg);
+
+      const sinA = Math.sin(aRad), cosA = Math.cos(aRad);
+      const sinB = Math.sin(bRad), cosB = Math.cos(bRad);
+
+      // (a) Start moving UP: F = μs*N down the rail (-x)
+      const denomA = cosB + mus * sinB;
+      const numA = W * (sinA + mus * cosA);
+      const Pa = denomA > 1e-6 ? numA / denomA : NaN;
+      const Na = Number.isFinite(Pa) ? W * cosA - Pa * sinB : NaN;
+
+      // (b) Keep moving UP: Fk = μk*N down the rail (-x)
+      const denomB = cosB + muk * sinB;
+      const numB = W * (sinA + muk * cosA);
+      const Pb = denomB > 1e-6 ? numB / denomB : NaN;
+      const Nb = Number.isFinite(Pb) ? W * cosA - Pb * sinB : NaN;
+
+      // (c) Prevent moving DOWN: F = μs*N up the rail (+x)
+      const denomC = cosB - mus * sinB;
+      const numC = W * (sinA - mus * cosA);
+      let Pc, Nc, cNote = "";
+      if (numC <= 0) {
+        Pc = 0;
+        Nc = W * cosA;
+        cNote = "\nNote: tan(α) ≤ μs, so static friction alone prevents downward slip (P = 0.00 N).";
+      } else if (denomC <= 1e-6) {
+        Pc = NaN;
+        Nc = NaN;
+      } else {
+        Pc = numC / denomC;
+        Nc = W * cosA - Pc * sinB;
+      }
+
+      outA.className = "value" + (Number.isFinite(Pa) ? "" : " warn");
+      outB.className = "value" + (Number.isFinite(Pb) ? "" : " warn");
+      outC.className = "value" + (Number.isFinite(Pc) ? "" : " warn");
+
+      outA.textContent = Number.isFinite(Pa) ? `${fmt(Pa)} N` : "Not feasible";
+      outB.textContent = Number.isFinite(Pb) ? `${fmt(Pb)} N` : "Not feasible";
+      outC.textContent = Number.isFinite(Pc) ? `${fmt(Pc)} N` : "Not feasible";
+
+      stepsEl.innerHTML = [
+        makeStep(
+          "1. Angle Relative to Inclined Rail (+x Axis)",
+          `β = θ − α = ${fmt(theta, 2)}° − ${fmt(alpha, 2)}° = ${fmt(betaDeg, 2)} deg\n` +
+          `ΣFy = 0  ⇒  N = W·cos(α) − P·sin(β)`
+        ),
+        makeStep(
+          "2. (a) Minimum P to Start Moving Up (Impending Up, F = μsN along −x)",
+          `ΣFx = 0: P·cos(β) − W·sin(α) − μs·[W·cos(α) − P·sin(β)] = 0\n` +
+          `P = [W·(sin α + μs·cos α)] / [cos β + μs·sin β]\n` +
+          `P = [${fmt(W)} N · (${fmt(sinA, 4)} + ${fmt(mus, 3)}·${fmt(cosA, 4)})] / [${fmt(cosB, 4)} + ${fmt(mus, 3)}·${fmt(sinB, 4)}]\n` +
+          `P = ${fmt(Pa)} N   |   Normal Force N = ${fmt(Na)} N`
+        ),
+        makeStep(
+          "3. (b) Force P to Keep Moving Up (Kinetic Friction, Fk = μkN along −x)",
+          `P = [W·(sin α + μk·cos α)] / [cos β + μk·sin β]\n` +
+          `P = [${fmt(W)} N · (${fmt(sinA, 4)} + ${fmt(muk, 3)}·${fmt(cosA, 4)})] / [${fmt(cosB, 4)} + ${fmt(muk, 3)}·${fmt(sinB, 4)}]\n` +
+          `P = ${fmt(Pb)} N   |   Normal Force N = ${fmt(Nb)} N`
+        ),
+        makeStep(
+          "4. (c) Minimum P to Prevent Moving Down (Impending Down, F = μsN along +x)",
+          `ΣFx = 0: P·cos(β) − W·sin(α) + μs·[W·cos(α) − P·sin(β)] = 0\n` +
+          `P = [W·(sin α − μs·cos α)] / [cos β − μs·sin β]\n` +
+          `P = ${fmt(Pc)} N   |   Normal Force N = ${fmt(Nc)} N${cNote}`
+        )
+      ].join("");
+    }
+
+    function resetSolver1() {
+      document.getElementById("s1_W").value = 200;
+      document.getElementById("s1_alpha").value = 35;
+      document.getElementById("s1_theta").value = 65;
+      document.getElementById("s1_mus").value = 0.30;
+      document.getElementById("s1_muk").value = 0.25;
+      solve1();
+    }
+
+    /* ================= SOLVER 2: Beer & Johnston 8.7 ================= */
+    function solve2() {
+      const m = parseFloat(document.getElementById("s2_m").value);
+      const theta = parseFloat(document.getElementById("s2_theta").value);
+      const muk = parseFloat(document.getElementById("s2_muk").value);
+      const g = 9.81;
+
+      document.getElementById("s2_svg_t").textContent = Number.isFinite(theta) ? theta : "θ";
+
+      const outW = document.getElementById("s2_out_w");
+      const outA = document.getElementById("s2_out_a");
+      const outB = document.getElementById("s2_out_b");
+      const stepsEl = document.getElementById("s2_steps");
+
+      if ([m, theta, muk].some((v) => !Number.isFinite(v)) || theta < 0 || theta >= 90) {
+        outW.textContent = outA.textContent = outB.textContent = "—";
+        stepsEl.innerHTML = makeStep("Input Required", "Enter valid values: m ≥ 0 kg, 0 ≤ θ < 90 deg, μk ≥ 0.");
+        return;
+      }
+
+      const W = m * g;
+      const tRad = toRad(theta);
+      const tanT = Math.tan(tRad);
+      const cosT = Math.cos(tRad);
+
+      // (a) Belt Moving Left: friction on block is left (-x), link AB pulls right & down (+x, -y)
+      const denomLeft = 1 - muk * tanT;
+      const Pleft = denomLeft > 1e-6 ? (muk * W) / denomLeft : NaN;
+      const Nleft = Number.isFinite(Pleft) ? W + Pleft * tanT : NaN;
+      const Fableft = Number.isFinite(Pleft) ? Pleft / cosT : NaN;
+
+      // (b) Belt Moving Right: friction on block is right (+x), link AB pushes left & up (-x, +y)
+      const denomRight = 1 + muk * tanT;
+      const Pright = (muk * W) / denomRight;
+      const Nright = W - Pright * tanT;
+      const Fabright = Pright / cosT;
+
+      outW.textContent = `${fmt(W)} N`;
+      outA.className = "value" + (Number.isFinite(Pleft) ? "" : " warn");
+      outA.textContent = Number.isFinite(Pleft) ? `${fmt(Pleft)} N` : "Self-locking!";
+      outB.textContent = `${fmt(Pright)} N`;
+
+      stepsEl.innerHTML = [
+        makeStep(
+          "1. Block Weight (SI Units)",
+          `W = m · g = (${fmt(m, 2)} kg)(9.81 m/s²) = ${fmt(W)} N`
+        ),
+        makeStep(
+          "2. (a) Belt Moving Left (Link AB in Tension, Fk acts Left on Block)",
+          `ΣFx = 0:  F_AB·cos(θ) − Fk = 0   ⇒   F_AB = Fk / cos(${fmt(theta, 2)}°)\n` +
+          `ΣFy = 0:  N − W − F_AB·sin(θ) = 0   ⇒   N = W + Fk·tan(θ)\n` +
+          `Fk = μk·N = μk·(W + Fk·tan θ)   ⇒   P = Fk = (μk·W) / (1 − μk·tan θ)\n` +
+          `P = (${fmt(muk, 3)} × ${fmt(W)} N) / (1 − ${fmt(muk, 3)} × ${fmt(tanT, 4)}) = ${Number.isFinite(Pleft) ? fmt(Pleft) + " N" : "Self-locking (1 − μk·tan θ ≤ 0)"}\n` +
+          `Normal Force N = ${fmt(Nleft)} N   |   Link Force F_AB = ${fmt(Fableft)} N (Tension)`
+        ),
+        makeStep(
+          "3. (b) Belt Moving Right (Link AB in Compression, Fk acts Right on Block)",
+          `ΣFx = 0:  Fk − F_AB·cos(θ) = 0   ⇒   F_AB = Fk / cos(${fmt(theta, 2)}°)\n` +
+          `ΣFy = 0:  N + F_AB·sin(θ) − W = 0   ⇒   N = W − Fk·tan(θ)\n` +
+          `Fk = μk·N = μk·(W − Fk·tan θ)   ⇒   P = Fk = (μk·W) / (1 + μk·tan θ)\n` +
+          `P = (${fmt(muk, 3)} × ${fmt(W)} N) / (1 + ${fmt(muk, 3)} × ${fmt(tanT, 4)}) = ${fmt(Pright)} N\n` +
+          `Normal Force N = ${fmt(Nright)} N   |   Link Force F_AB = ${fmt(Fabright)} N (Compression)`
+        )
+      ].join("");
+    }
+
+    function resetSolver2() {
+      document.getElementById("s2_m").value = 10;
+      document.getElementById("s2_theta").value = 30;
+      document.getElementById("s2_muk").value = 0.25;
+      solve2();
+    }
+
+    /* ================= SOLVER 3: Beer & Johnston 8.57 ================= */
+    function solve3() {
+      const W = parseFloat(document.getElementById("s3_W").value);
+      const mus = parseFloat(document.getElementById("s3_mus").value);
+
+      const outPhi = document.getElementById("s3_out_phi");
+      const outTheta = document.getElementById("s3_out_theta");
+      const outN = document.getElementById("s3_out_N");
+      const stepsEl = document.getElementById("s3_steps");
+
+      if (!Number.isFinite(W) || !Number.isFinite(mus) || mus <= 0 || W < 0) {
+        outPhi.textContent = outTheta.textContent = outN.textContent = "—";
+        stepsEl.innerHTML = makeStep("Input Required", "Enter valid values: W ≥ 0 lb and μs > 0.");
+        return;
+      }
+
+      const phiRad = Math.atan(mus);
+      const phiDeg = toDeg(phiRad);
+      const thetaDeg = 2 * phiDeg;
+
+      // Block A equilibrium: N = W * μs / (1 + μs²) = (W/2) * sin(2φs)
+      const Nwall = (mus * W) / (1 + mus * mus);
+      const Fwall = mus * Nwall;
+      const Rwall = W * Math.sin(phiRad); // Total resultant force from wall = sqrt(N² + F²)
+
+      outPhi.textContent = `${fmt(phiDeg)} deg`;
+      outTheta.textContent = `${fmt(thetaDeg)} deg`;
+      outN.textContent = `${fmt(Nwall)} lb`;
+
+      stepsEl.innerHTML = [
+        makeStep(
+          "1. Angle of Static Friction (φs)",
+          `φs = tan⁻¹(μs) = tan⁻¹(${fmt(mus, 3)}) = ${fmt(phiDeg)} deg`
+        ),
+        makeStep(
+          "2. Impending-Slip Wedge Angle (θ) for P = 0 lb",
+          `Wedge B is a two-force body under ground reaction R2 (at φs from vertical)\n` +
+          `and block reaction R1 (at θ − φs from vertical).\n` +
+          `For equilibrium (collinear reactions):  θ − φs = φs\n` +
+          `θ = 2·φs = 2(${fmt(phiDeg)} deg) = ${fmt(thetaDeg)} deg`
+        ),
+        makeStep(
+          "3. Wall Normal Force (N) & Total Wall Reaction (R_wall)",
+          `Block A equilibrium (impending downward slip, wall friction Fw = μs·N acts upward):\n` +
+          `ΣFx = 0:  N = R1·sin(φs)   ⇒   R1 = N / sin(φs)\n` +
+          `ΣFy = 0:  R1·cos(φs) + μs·N − W = 0   ⇒   N·(1/μs + μs) = W\n` +
+          `N = [μs · W] / [1 + μs²] = [${fmt(mus, 3)} × ${fmt(W)} lb] / [1 + ${fmt(mus * mus, 4)}] = ${fmt(Nwall)} lb\n` +
+          `Wall Friction Fw = μs·N = ${fmt(Fwall)} lb   |   Resultant Wall Force R_wall = W·sin(φs) = ${fmt(Rwall)} lb`
+        )
+      ].join("");
+    }
+
+    function resetSolver3() {
+      document.getElementById("s3_W").value = 400;
+      document.getElementById("s3_mus").value = 0.25;
+      solve3();
+    }
+
+    // Bind real-time listeners
+    ["s1_W", "s1_alpha", "s1_theta", "s1_mus", "s1_muk"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", solve1)
+    );
+    ["s2_m", "s2_theta", "s2_muk"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", solve2)
+    );
+    ["s3_W", "s3_mus"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", solve3)
+    );
+
+    // Initial calculation on load
+    solve1();
+    solve2();
+    solve3();
+  </script>
+</body>
+</html>
